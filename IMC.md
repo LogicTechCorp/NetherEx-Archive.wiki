@@ -22,6 +22,9 @@ FMLInterModComms.sendMessage("nex", "addBiome", compound);
 
 ##Removing a biome
 ```
+//Get the biome id
+int biomeId = Biome.getIdForBiome(biomeToRemove);
+
 //Create the NBT for the IMC
 NBTTagCompound compound = new NBTTagCompound();
 compound.setInteger("BiomeId", biomeId);
