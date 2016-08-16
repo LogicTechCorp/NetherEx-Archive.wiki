@@ -1,23 +1,28 @@
 NetherEx allows you to integrate your mod through IMCs. This page contains the supported IMCs and how to use them.
 
-###All of the following IMCs must be sent during preinit.
+###All IMCs must be sent before the FMLInitializationEvent is complete.
 
 ##Getting a biome
 ```
 //Create the NBT for the IMC
 NBTTagCompound compound = new NBTTagCompound();
 compound.setString("BiomeName", "hell"); 
-//The value must be the name the biome is registered with. e.g. register("hell", 10); This is found in the Biome's class.
+//The value must be the name the biome is registered with. 
+//E.g. register("hell", 10); This is found in the Biome's class.
 
 //Send the IMC to NetherEx
 FMLInterModComms.sendMessage("nex", "getBiomeId", compound);
 
-//During the FMLInitilizationEvent, read the IMC NetherEx sent to your mod
-for(FMLInterModComms.IMCMessage message : FMLInterModComms.fetchRuntimeMessages(YOUR_MOD_INSTANCE))
+//During the FMLInterModComms.IMCEvent, read the IMC NetherEx sent to your mod
+@Mod.EventHandler
+public void handleIMC(FMLInterModComms.IMCEvent event)
 {
-    if(message.key.equals("biomeId"))
+    for(FMLInterModComms.IMCMessage message : event.getMessages())
     {
-        readBiomeId(message);
+        if(message.key.equals("biomeId"))
+        {
+            readBiomeId(message);
+        }
     }
 }
 
@@ -29,12 +34,11 @@ private static Biome readBiomeId(FMLInterModComms.IMCMessage message)
 }
 ```
 
-###All of the following IMCs must be sent during init.
-
 ##Adding a biome
 ```
 //Create your biome
 Biome myBiome = new Biome(new BiomeProperties("My Biome"));
+myBiome.setRegistryName(new ResourceLocation(myModId, myBiomeName));
 GameRegistry.register(myBiome);
 
 //Get the biome id
@@ -60,4 +64,18 @@ compound.setInteger("BiomeId", biomeId);
 
 //Send the IMC to NetherEx
 FMLInterModComms.sendMessage("nex", "removeBiome", compound);
+```
+
+##Modifying a biome's weight
+```
+//Create the NBT for the IMC
+NBTTagCompound compound = new NBTTagCompound();
+compound.setInteger("BiomeId", biomeId);
+compound.setInteger("BiomeWeight", biomeWeight);
+
+//Send the IMC to NetherEx
+FMLInterModComms.sendMessage("nex", "addBiome", compound);
+
+//This will modify the biomes's weight by adding the weight, you sent, to the previous weight
+//E.g. 10 + 20 = 30 or 10 + -5 = 5
 ```
