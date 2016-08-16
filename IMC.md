@@ -12,7 +12,7 @@ compound.setString("BiomeName", "hell");
 //Send the IMC to NetherEx
 FMLInterModComms.sendMessage("nex", "getBiomeId", compound);
 
-//Read the IMC NetherEx sent to your mod
+//During the FMLInitilizationEvent, read the IMC NetherEx sent to your mod
 for(FMLInterModComms.IMCMessage message : FMLInterModComms.fetchRuntimeMessages(YOUR_MOD_INSTANCE))
 {
     if(message.key.equals("biomeId"))
