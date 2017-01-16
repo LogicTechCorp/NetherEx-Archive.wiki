@@ -39,15 +39,22 @@ private static Biome readBiomeId(FMLInterModComms.IMCMessage message)
 //Create your biome
 Biome myBiome = new Biome(new BiomeProperties("My Biome"));
 myBiome.setRegistryName(new ResourceLocation(myModId, myBiomeName));
-GameRegistry.register(myBiome);
+
+//Register your biome using GameRegistry::register or using the RegistryEvent.Register<Biome> event
 
 //Get the biome id
 int biomeId = Biome.getIdForBiome(myBiome);
+
+//Create an ItemStack to set the Biomes Ocean Block which is normally Lava (OPTIONAL)
+ItemStack stack = new ItemStack(myBlock, 1, stateToUseMeta);
 
 //Create the NBT for the IMC
 NBTTagCompound compound = new NBTTagCompound();
 compound.setInteger("BiomeId", biomeId);
 compound.setInteger("BiomeWeight", biomeWeight);
+
+//If you want to change the Biomes Ocean Block
+stack.writeToNBT(compound);
 
 //Send the IMC to NetherEx
 FMLInterModComms.sendMessage("nex", "addBiome", compound);
