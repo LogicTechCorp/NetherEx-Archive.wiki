@@ -7,8 +7,10 @@ NetherEx allows you to integrate your mod through IMCs. This page contains the s
 //Create the NBT for the IMC
 NBTTagCompound compound = new NBTTagCompound();
 compound.setString("BiomeName", "hell"); 
-//The value must be the name the biome is registered with. 
-//E.g. register("hell", 10); This is found in the Biome's class.
+
+//The value must be the name the biome is registered with
+//It is the biome's name lowercased
+//If the biome's name is more than one word separate the words using an underscore
 
 //Send the IMC to NetherEx
 FMLInterModComms.sendMessage("nex", "getBiomeId", compound);
@@ -45,16 +47,18 @@ myBiome.setRegistryName(new ResourceLocation(myModId, myBiomeName));
 //Get the biome id
 int biomeId = Biome.getIdForBiome(myBiome);
 
-//Create an ItemStack to set the Biomes Ocean Block which is normally Lava (OPTIONAL)
-ItemStack stack = new ItemStack(myBlock, 1, stateToUseMeta);
+//Get the blockstate id of the block you want to use as the biome's ocean block (OPTIONAL)
+//It will be set to Lava by default
+
+int stateId = Block.getStateId(myBlockState);
 
 //Create the NBT for the IMC
 NBTTagCompound compound = new NBTTagCompound();
 compound.setInteger("BiomeId", biomeId);
 compound.setInteger("BiomeWeight", biomeWeight);
 
-//If you want to change the Biomes Ocean Block
-stack.writeToNBT(compound);
+//If you want to change the biome's ocean block
+compound.setInteger("BlockStateId", stateId);
 
 //Send the IMC to NetherEx
 FMLInterModComms.sendMessage("nex", "addBiome", compound);
